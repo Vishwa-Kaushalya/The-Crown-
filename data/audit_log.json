@@ -1,0 +1,212 @@
+[
+    {
+        "id": "f5e39444",
+        "timestamp": "2026-04-07 17:40:54",
+        "admin_name": "master",
+        "category": "MOTION_PUBLISHED",
+        "details": "Changed motion 3c500345 to published"
+    },
+    {
+        "id": "f163d113",
+        "timestamp": "2026-04-06 04:51:59",
+        "admin_name": "master",
+        "category": "MATCH_CREATED",
+        "details": "Created outround match in Octofinals"
+    },
+    {
+        "id": "97a0f3c9",
+        "timestamp": "2026-04-06 00:47:02",
+        "admin_name": "master",
+        "category": "SYSTEM_ADMIN",
+        "details": "Added admin admin"
+    },
+    {
+        "id": "b6c6f606",
+        "timestamp": "2026-04-06 00:46:56",
+        "admin_name": "master",
+        "category": "SYSTEM_ADMIN",
+        "details": "Removed admin admin1"
+    },
+    {
+        "id": "cc8b8eee",
+        "timestamp": "2026-04-06 00:46:51",
+        "admin_name": "master",
+        "category": "SYSTEM_ADMIN",
+        "details": "Removed admin admin prime"
+    },
+    {
+        "id": "89b1e432",
+        "timestamp": "2026-04-06 00:46:47",
+        "admin_name": "master",
+        "category": "SYSTEM_ADMIN",
+        "details": "Removed admin google"
+    },
+    {
+        "id": "494f954f",
+        "timestamp": "2026-04-06 00:38:53",
+        "admin_name": "master",
+        "category": "MOTION_DRAFTED",
+        "details": "Drafted motion for R1"
+    },
+    {
+        "id": "813fec2f",
+        "timestamp": "2026-04-06 00:14:31",
+        "admin_name": "master",
+        "category": "MOTION_REVEALED",
+        "details": "Changed motion 69ba4cb6 to revealed to public"
+    },
+    {
+        "id": "a8532ba6",
+        "timestamp": "2026-04-06 00:05:09",
+        "admin_name": "master",
+        "category": "MOTION_PUBLISHED",
+        "details": "Changed motion 69ba4cb6 to published"
+    },
+    {
+        "id": "b8bf4753",
+        "timestamp": "2026-04-06 00:05:07",
+        "admin_name": "master",
+        "category": "MOTION_DRAFTED",
+        "details": "Drafted motion for R1"
+    },
+    {
+        "id": "22bb77ba",
+        "timestamp": "2026-04-05 23:44:31",
+        "admin_name": "master",
+        "category": "RESET",
+        "details": "Factory reset database following archiving"
+    },
+    {
+        "id": "78a0f7cb",
+        "timestamp": "2026-04-05 23:44:31",
+        "admin_name": "master",
+        "category": "ARCHIVE_CREATED",
+        "details": "Archived current tournament as \"the crown season 1\""
+    },
+    {
+        "id": "07b398f4",
+        "timestamp": "2026-04-05 23:33:42",
+        "admin_name": "master",
+        "category": "ARCHIVE_DELETED",
+        "details": "Deleted archive 329b321e"
+    },
+    {
+        "id": "f475e884",
+        "timestamp": "2026-04-05 23:33:20",
+        "admin_name": "master",
+        "category": "RESET",
+        "details": "Factory reset database following archiving"
+    },
+    {
+        "id": "36bf2408",
+        "timestamp": "2026-04-05 23:33:20",
+        "admin_name": "master",
+        "category": "ARCHIVE_CREATED",
+        "details": "Archived current tournament as \"the crown season 1\""
+    },
+    {
+        "id": "c78f8021",
+        "timestamp": "2026-04-05 23:33:07",
+        "admin_name": "master",
+        "category": "ARCHIVE_DELETED",
+        "details": "Deleted archive 5bb8169d"
+    },
+    {
+        "id": "813adbaf",
+        "timestamp": "2026-04-05 23:26:45",
+        "admin_name": "master",
+        "category": "RESET",
+        "details": "Factory reset database following archiving"
+    },
+    {
+        "id": "5898f745",
+        "timestamp": "2026-04-05 23:26:45",
+        "admin_name": "master",
+        "category": "ARCHIVE_CREATED",
+        "details": "Archived current tournament as \"the crown season 1\""
+    },
+    {
+        "id": "4cc65bf5",
+        "timestamp": "2026-04-05 22:51:51",
+        "admin_name": "admin prime",
+        "category": "MATCH_SUBMITTED",
+        "details": "Submitted score for prelim match 52171c17"
+    },
+    {
+        "id": "1b5be7e8",
+        "timestamp": "2026-04-05 22:51:12",
+        "admin_name": "admin prime",
+        "category": "TIMER_DELETED",
+        "details": "Deleted timer preset 3086ac40"
+    },
+    {
+        "id": "31487819",
+        "timestamp": "2026-04-05 22:51:08",
+        "admin_name": "admin prime",
+        "category": "TIMER_DELETED",
+        "details": "Deleted timer preset 9c060a9d"
+    },
+    {
+        "id": "3518fcdb",
+        "timestamp": "2026-04-05 22:51:02",
+        "admin_name": "admin prime",
+        "category": "TIMER_ADDED",
+        "details": "Created timer preset: 099"
+    },
+    {
+        "id": "c21a7fbb",
+        "timestamp": "2026-04-05 22:50:09",
+        "admin_name": "master",
+        "category": "SYSTEM_ADMIN",
+        "details": "Added admin admin prime"
+    },
+    {
+        "id": "abdc09d9",
+        "timestamp": "2026-04-05 22:49:53",
+        "admin_name": "master",
+        "category": "SYSTEM_ADMIN",
+        "details": "Removed admin admin2"
+    },
+    {
+        "id": "38823de2",
+        "timestamp": "2026-04-05 22:42:36",
+        "admin_name": "System",
+        "category": "MATCH_SUBMITTED",
+        "details": "Submitted score for outround match 7f263da4"
+    },
+    {
+        "id": "1ceee6b3",
+        "timestamp": "2026-04-05 22:42:26",
+        "admin_name": "System",
+        "category": "MATCH_CREATED",
+        "details": "Created outround match in Octofinals"
+    },
+    {
+        "id": "f9c636c3",
+        "timestamp": "2026-04-05 22:41:42",
+        "admin_name": "System",
+        "category": "MATCH_SUBMITTED",
+        "details": "Submitted score for prelim match 8c8dc089"
+    },
+    {
+        "id": "6be3c39d",
+        "timestamp": "2026-04-05 22:37:52",
+        "admin_name": "System",
+        "category": "MATCH_CREATED",
+        "details": "Created preliminary match"
+    },
+    {
+        "id": "f3699fb7",
+        "timestamp": "2026-04-05 22:36:14",
+        "admin_name": "System",
+        "category": "SYSTEM_ADMIN",
+        "details": "Added admin admin2"
+    },
+    {
+        "id": "10f40ec0",
+        "timestamp": "2026-04-05 22:24:04",
+        "admin_name": "System",
+        "category": "TIMER_ADDED",
+        "details": "Created timer preset: test"
+    }
+]

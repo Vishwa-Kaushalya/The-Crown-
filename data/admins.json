@@ -1,0 +1,17 @@
+[
+    {
+        "username": "master",
+        "password": "Crown!MasterKey_2026",
+        "role": "master"
+    },
+    {
+        "username": "admin1",
+        "password": "123",
+        "role": "admin"
+    },
+    {
+        "username": "admin prime",
+        "password": "000",
+        "role": "admin"
+    }
+]

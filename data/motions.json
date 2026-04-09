@@ -1,0 +1,16 @@
+[
+    {
+        "id": "69ba4cb6",
+        "text": "abcde",
+        "round": "R1",
+        "published": true,
+        "revealed": true
+    },
+    {
+        "id": "3c500345",
+        "text": "Test Draft Motion",
+        "round": "R1",
+        "published": true,
+        "revealed": false
+    }
+]
