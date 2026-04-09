@@ -17,9 +17,12 @@ TIMER_JSON = os.path.join(DATA_FOLDER, 'timer.json')
 AUDIT_JSON = os.path.join(DATA_FOLDER, 'audit_log.json')
 ARCHIVE_INDEX_JSON = os.path.join(DATA_FOLDER, 'archives_index.json')
 ARCHIVE_DIR = os.path.join(DATA_FOLDER, 'archives')
+TOURNAMENTS_INDEX_JSON = os.path.join(DATA_FOLDER, 'tournaments_index.json')
+TOURNAMENTS_DIR = os.path.join(DATA_FOLDER, 'tournaments')
 
 os.makedirs(DATA_FOLDER, exist_ok=True)
 os.makedirs(ARCHIVE_DIR, exist_ok=True)
+os.makedirs(TOURNAMENTS_DIR, exist_ok=True)
 
 def load_audit():
     if os.path.exists(AUDIT_JSON):
@@ -97,9 +100,59 @@ def save_timer_presets(presets):
     with open(TIMER_JSON, 'w', encoding='utf-8') as f:
         json.dump(presets, f, indent=4)
 
-def load_data():
+# --- TOURNAMENT WORKSPACE SYSTEM ---
+
+def load_tournaments_index():
+    if os.path.exists(TOURNAMENTS_INDEX_JSON):
+        with open(TOURNAMENTS_INDEX_JSON, 'r', encoding='utf-8') as f:
+            try:
+                return json.load(f)
+            except json.JSONDecodeError:
+                return {"active_id": None, "tournaments": []}
+    return {"active_id": None, "tournaments": []}
+
+def save_tournaments_index(data):
+    with open(TOURNAMENTS_INDEX_JSON, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=4)
+
+def get_active_tournament_path():
+    index = load_tournaments_index()
+    active_id = index.get("active_id")
+    if active_id:
+        path = os.path.join(TOURNAMENTS_DIR, f"{active_id}.json")
+        if os.path.exists(path):
+            return path
+    return MASTER_JSON
+
+def migrate_to_tournament_system():
+    """On first run, migrate legacy master_data.json into the tournament workspace system."""
+    if os.path.exists(TOURNAMENTS_INDEX_JSON):
+        return
+    tournament_id = str(uuid.uuid4())[:8]
+    dest = os.path.join(TOURNAMENTS_DIR, f"{tournament_id}.json")
     if os.path.exists(MASTER_JSON):
-        with open(MASTER_JSON, 'r', encoding='utf-8') as f:
+        import shutil
+        shutil.copy(MASTER_JSON, dest)
+    else:
+        with open(dest, 'w', encoding='utf-8') as f:
+            json.dump({"Candidates": {}, "Rounds": {}, "OutroundTeams": {}}, f, indent=4)
+    index = {
+        "active_id": tournament_id,
+        "tournaments": [{
+            "id": tournament_id,
+            "name": "Default Tournament",
+            "created": datetime.datetime.now().strftime("%Y-%m-%d"),
+            "status": "active"
+        }]
+    }
+    save_tournaments_index(index)
+
+migrate_to_tournament_system()
+
+def load_data():
+    path = get_active_tournament_path()
+    if os.path.exists(path):
+        with open(path, 'r', encoding='utf-8') as f:
             try:
                 data = json.load(f)
                 if "Candidates" not in data:
@@ -112,7 +165,8 @@ def load_data():
     return {"Candidates": {}, "Rounds": {}, "OutroundTeams": {}}
 
 def save_data(data):
-    with open(MASTER_JSON, 'w', encoding='utf-8') as f:
+    path = get_active_tournament_path()
+    with open(path, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=4)
 
 def get_sorted_candidates(master_data):
@@ -739,12 +793,92 @@ def reset_outrounds_history():
 def reset_data():
     if not session.get('is_admin'):
         return redirect(url_for('login'))
-        
-    if os.path.exists(MASTER_JSON):
-        os.remove(MASTER_JSON)
-    log_action('RESET', 'Factory reset entire database')
-    flash('Hard Reset Completed! Database has been completely wiped (including Roster).')
+
+    fresh_data = {"Candidates": {}, "Rounds": {}, "OutroundTeams": {}}
+    save_data(fresh_data)
+    log_action('RESET', 'Factory reset active tournament database')
+    flash('Hard Reset Completed! All data for the active tournament has been wiped (including Roster).')
     return redirect(url_for('index'))
+
+# --- TOURNAMENT WORKSPACE ROUTES ---
+
+@app.route('/admin/tournaments/create', methods=['POST'])
+def tournament_create():
+    if not session.get('is_master'):
+        return redirect(url_for('index'))
+
+    name = request.form.get('tournament_name', '').strip()
+    if not name:
+        flash("Tournament name is required.", "error")
+        return redirect(url_for('admin_settings'))
+
+    tournament_id = str(uuid.uuid4())[:8]
+    dest = os.path.join(TOURNAMENTS_DIR, f"{tournament_id}.json")
+    with open(dest, 'w', encoding='utf-8') as f:
+        json.dump({"Candidates": {}, "Rounds": {}, "OutroundTeams": {}}, f, indent=4)
+
+    index = load_tournaments_index()
+    index["tournaments"].append({
+        "id": tournament_id,
+        "name": name,
+        "created": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "status": "inactive"
+    })
+    save_tournaments_index(index)
+
+    log_action('TOURNAMENT_CREATED', f'Created new tournament workspace: "{name}"')
+    flash(f"Tournament '{name}' created. Activate it to make it live.", "success")
+    return redirect(url_for('admin_settings'))
+
+@app.route('/admin/tournaments/<tournament_id>/activate', methods=['POST'])
+def tournament_activate(tournament_id):
+    if not session.get('is_master'):
+        return redirect(url_for('index'))
+
+    index = load_tournaments_index()
+    target = next((t for t in index["tournaments"] if t["id"] == tournament_id), None)
+    if not target:
+        flash("Tournament not found.", "error")
+        return redirect(url_for('admin_settings'))
+
+    for t in index["tournaments"]:
+        if t["id"] == index.get("active_id") and t["status"] == "active":
+            t["status"] = "inactive"
+
+    index["active_id"] = tournament_id
+    target["status"] = "active"
+    save_tournaments_index(index)
+
+    log_action('TOURNAMENT_ACTIVATED', f'Switched active tournament to "{target["name"]}"')
+    flash(f"'{target['name']}' is now the live tournament.", "success")
+    return redirect(url_for('admin_settings'))
+
+@app.route('/admin/tournaments/<tournament_id>/delete', methods=['POST'])
+def tournament_delete(tournament_id):
+    if not session.get('is_master'):
+        return redirect(url_for('index'))
+
+    index = load_tournaments_index()
+
+    if index.get("active_id") == tournament_id:
+        flash("Cannot delete the currently active tournament. Activate a different tournament first.", "error")
+        return redirect(url_for('admin_settings'))
+
+    target = next((t for t in index["tournaments"] if t["id"] == tournament_id), None)
+    if not target:
+        flash("Tournament not found.", "error")
+        return redirect(url_for('admin_settings'))
+
+    dest = os.path.join(TOURNAMENTS_DIR, f"{tournament_id}.json")
+    if os.path.exists(dest):
+        os.remove(dest)
+
+    index["tournaments"] = [t for t in index["tournaments"] if t["id"] != tournament_id]
+    save_tournaments_index(index)
+
+    log_action('TOURNAMENT_DELETED', f'Deleted tournament workspace: "{target["name"]}"')
+    flash(f"Tournament '{target['name']}' has been permanently deleted.", "success")
+    return redirect(url_for('admin_settings'))
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -1079,34 +1213,33 @@ def admin_settings():
     if not session.get('is_master'):
         return redirect(url_for('index'))
     archives = load_archives_index()
-    return render_template('admin_settings.html', is_admin=True, is_master=True, archives=archives)
+    t_index = load_tournaments_index()
+    tournaments = t_index.get("tournaments", [])
+    active_tournament_id = t_index.get("active_id")
+    return render_template('admin_settings.html', is_admin=True, is_master=True, archives=archives, tournaments=tournaments, active_tournament_id=active_tournament_id)
 
 @app.route('/admin/archive/create', methods=['POST'])
 def archive_create():
     if not session.get('is_master'):
         return redirect(url_for('index'))
-        
+
     name = request.form.get('archive_name', '').strip()
     if not name:
         flash("Archive name is required.", "error")
         return redirect(url_for('admin_settings'))
-        
-    import datetime
-    import shutil
-    
+
     archive_id = str(uuid.uuid4())[:8]
     archive_filepath = os.path.join(ARCHIVE_DIR, f"{archive_id}.json")
-    
-    # Snapshot the current master data
+
+    # Snapshot the current active tournament data
     master_data = load_data()
-    # Add motions and timers to the snapshot for "everything preserved"
     master_data['Motions'] = load_motions()
     master_data['TimerPresets'] = load_timer_presets()
-    
+
     with open(archive_filepath, 'w', encoding='utf-8') as f:
         json.dump(master_data, f, indent=4)
-        
-    # Update the index
+
+    # Update the Hall of Fame archives index
     archives = load_archives_index()
     archives.insert(0, {
         "id": archive_id,
@@ -1114,21 +1247,35 @@ def archive_create():
         "date": datetime.datetime.now().strftime("%Y-%m-%d")
     })
     save_archives_index(archives)
-    
+
     log_action('ARCHIVE_CREATED', f'Archived current tournament as "{name}"')
-    
-    # Now factory reset the active system
-    # Using correct keys as per load_data and system usage
-    fresh_data = {
-        "Candidates": {},
-        "Rounds": {},
-        "OutroundTeams": {}
-    }
-    save_data(fresh_data)
-    save_motions([]) # Clear motions
-    
-    log_action('RESET', 'Factory reset database following archiving')
-    flash(f"Tournament successfully archived as '{name}' and active database safely reset.", "success")
+
+    # Mark the current workspace as archived in the tournament index
+    t_index = load_tournaments_index()
+    current_id = t_index.get("active_id")
+    for t in t_index["tournaments"]:
+        if t["id"] == current_id:
+            t["status"] = "archived"
+            break
+
+    # Create a fresh new tournament workspace and activate it
+    new_id = str(uuid.uuid4())[:8]
+    new_path = os.path.join(TOURNAMENTS_DIR, f"{new_id}.json")
+    with open(new_path, 'w', encoding='utf-8') as f:
+        json.dump({"Candidates": {}, "Rounds": {}, "OutroundTeams": {}}, f, indent=4)
+
+    t_index["tournaments"].insert(0, {
+        "id": new_id,
+        "name": "New Tournament",
+        "created": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "status": "active"
+    })
+    t_index["active_id"] = new_id
+    save_tournaments_index(t_index)
+
+    save_motions([])
+    log_action('TOURNAMENT_CREATED', 'Auto-created new tournament workspace after archiving')
+    flash(f"Tournament archived as '{name}'. A fresh workspace is now live — rename it in Tournament Workspaces.", "success")
     return redirect(url_for('admin_settings'))
 
 @app.route('/admin/archive/delete/<archive_id>', methods=['POST'])
@@ -1182,5 +1329,5 @@ def hall_of_fame_view(archive_id):
     )
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', debug=True, port=5000)
+    app.run(host='0.0.0.0', debug=True, port=5001)
 

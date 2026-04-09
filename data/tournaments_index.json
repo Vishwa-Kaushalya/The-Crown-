@@ -1,0 +1,17 @@
+{
+    "active_id": "b01e9c14",
+    "tournaments": [
+        {
+            "id": "b01e9c14",
+            "name": "Default Tournament",
+            "created": "2026-04-05",
+            "status": "active"
+        },
+        {
+            "id": "a84a59d9",
+            "name": "Test Tournament2",
+            "created": "2026-04-09",
+            "status": "inactive"
+        }
+    ]
+}

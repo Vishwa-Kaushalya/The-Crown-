@@ -9,6 +9,11 @@
             "Candidate Name": "2",
             "Alias": null,
             "Wins": 0
+        },
+        "TestPlayer1": {
+            "Candidate Name": "TestPlayer1",
+            "Alias": "Player1",
+            "Wins": 0
         }
     },
     "Rounds": {

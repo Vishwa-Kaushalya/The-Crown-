@@ -1,5 +1,33 @@
 [
     {
+        "id": "faf1e8f1",
+        "timestamp": "2026-04-09 15:02:29",
+        "admin_name": "master",
+        "category": "TOURNAMENT_CREATED",
+        "details": "Created new tournament workspace: \"Test Tournament2\""
+    },
+    {
+        "id": "48c6ea06",
+        "timestamp": "2026-04-09 14:53:43",
+        "admin_name": "master",
+        "category": "TOURNAMENT_DELETED",
+        "details": "Deleted tournament workspace: \"Default Tournament\""
+    },
+    {
+        "id": "fefa418f",
+        "timestamp": "2026-04-09 14:53:43",
+        "admin_name": "master",
+        "category": "TOURNAMENT_ACTIVATED",
+        "details": "Switched active tournament to \"Test Season 2\""
+    },
+    {
+        "id": "a0ba904b",
+        "timestamp": "2026-04-09 14:53:43",
+        "admin_name": "master",
+        "category": "TOURNAMENT_CREATED",
+        "details": "Created new tournament workspace: \"Test Season 2\""
+    },
+    {
         "id": "f5e39444",
         "timestamp": "2026-04-07 17:40:54",
         "admin_name": "master",

@@ -102,6 +102,78 @@
             {% endif %}
         {% endwith %}
 
+        <!-- Tournament Workspaces -->
+        <div class="glass rounded-3xl p-8 mb-10 border-l-4 border-emerald-500">
+            <h2 class="text-lg font-bold font-serif text-white uppercase tracking-widest mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                Tournament Workspaces
+            </h2>
+            <p class="text-slate-400 text-xs uppercase font-bold tracking-widest mb-6">Create and manage concurrent tournaments. One workspace is live at a time — switch freely without losing any data.</p>
+
+            <!-- Create New Tournament -->
+            <form action="/admin/tournaments/create" method="post" class="flex gap-3 mb-6">
+                <input type="text" name="tournament_name" required placeholder="e.g. The Crown Season 3" class="flex-1 bg-slate-900/80 border border-emerald-700/50 rounded-lg py-2 px-3 text-xs text-white font-bold tracking-widest focus:border-emerald-400 focus:outline-none">
+                <button type="submit" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold uppercase tracking-widest rounded-lg transition-colors whitespace-nowrap">
+                    + New Tournament
+                </button>
+            </form>
+
+            <!-- Tournament List -->
+            <div class="space-y-3">
+                {% if tournaments %}
+                    {% for tournament in tournaments %}
+                    <div class="flex items-center justify-between p-4 rounded-xl border transition-colors
+                        {% if tournament.id == active_tournament_id %}
+                            bg-emerald-900/20 border-emerald-500/40
+                        {% elif tournament.status == 'archived' %}
+                            bg-slate-800/20 border-slate-700/30
+                        {% else %}
+                            bg-slate-800/40 border-slate-700/50 hover:bg-slate-800
+                        {% endif %}">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-bold tracking-wider
+                                    {% if tournament.id == active_tournament_id %}text-emerald-400
+                                    {% elif tournament.status == 'archived' %}text-slate-500
+                                    {% else %}text-amber-500{% endif %}">
+                                    {{ tournament.name }}
+                                </span>
+                                {% if tournament.id == active_tournament_id %}
+                                    <span class="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-emerald-900/60 border border-emerald-500/50 text-emerald-400 rounded-full">Live</span>
+                                {% elif tournament.status == 'archived' %}
+                                    <span class="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-slate-800 border border-slate-600/50 text-slate-500 rounded-full">Archived</span>
+                                {% else %}
+                                    <span class="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 bg-slate-800 border border-slate-600/50 text-slate-400 rounded-full">Inactive</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-[10px] text-slate-500 font-mono">CREATED: {{ tournament.created }} | ID: {{ tournament.id }}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            {% if tournament.id != active_tournament_id %}
+                                <form action="/admin/tournaments/{{ tournament.id }}/activate" method="post" onsubmit="return confirm('Switch the live tournament to \'{{ tournament.name }}\'? The public site will immediately reflect this change.')">
+                                    <button type="submit" class="px-4 py-1.5 bg-emerald-900/40 hover:bg-emerald-700 border border-emerald-700/50 text-emerald-400 hover:text-white text-[10px] font-bold uppercase tracking-widest rounded transition-colors">
+                                        Activate
+                                    </button>
+                                </form>
+                                <form action="/admin/tournaments/{{ tournament.id }}/delete" method="post" onsubmit="return confirm('Permanently delete \'{{ tournament.name }}\'? All data in this workspace will be lost.')">
+                                    <button type="submit" class="px-4 py-1.5 bg-red-900/30 hover:bg-red-800 border border-red-700/50 text-red-400 hover:text-white text-[10px] font-bold uppercase tracking-widest rounded transition-colors">
+                                        Delete
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="text-[10px] text-emerald-500/60 font-bold uppercase tracking-widest italic">Currently Live</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="p-8 text-center border-2 border-dashed border-slate-700/50 rounded-xl text-slate-500 text-xs font-bold uppercase tracking-widest">
+                        No tournament workspaces found.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
         <!-- End of Tournament Actions -->
         <div class="glass rounded-3xl p-8 mb-10 border-l-4 border-amber-500">
             <h2 class="text-lg font-bold font-serif text-white uppercase tracking-widest mb-2">End of Tournament Actions</h2>
@@ -118,7 +190,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                             Archive & Close
                         </h3>
-                        <p class="text-xs text-indigo-200/60 mb-6">Compress the current leaderboard and outrounds into a static snapshot saved to the public Hall of Fame. Automatically resets the active database for the next season.</p>
+                        <p class="text-xs text-indigo-200/60 mb-6">Compress the current leaderboard and outrounds into a static snapshot saved to the public Hall of Fame. The current workspace is preserved and a fresh workspace is automatically created and activated.</p>
                         
                         <form action="/admin/archive/create" method="post" onsubmit="return confirm('You are about to ARCHIVE the current active tournament. This will freeze the data and completely wipe the active system to prepare for the next event. Proceed?')">
                             <input type="text" name="archive_name" required placeholder="e.g. The Crown 2026 Finals" class="w-full bg-slate-900/80 border border-indigo-700/50 rounded-lg py-2 px-3 text-xs text-white font-bold tracking-widest mb-3 focus:border-indigo-400 focus:outline-none">

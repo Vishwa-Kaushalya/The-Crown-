@@ -1,0 +1,44 @@
+{
+    "Candidates": {
+        "1": {
+            "Candidate Name": "1",
+            "Alias": null,
+            "Wins": 0
+        },
+        "2": {
+            "Candidate Name": "2",
+            "Alias": null,
+            "Wins": 0
+        },
+        "TestPlayer1": {
+            "Candidate Name": "TestPlayer1",
+            "Alias": "Player1",
+            "Wins": 0
+        }
+    },
+    "Rounds": {
+        "Octofinals": [
+            {
+                "id": "82703069",
+                "is_outround": true,
+                "team1_leader": "1",
+                "team2_leader": "2",
+                "status": "Pending",
+                "room": "Main Auditorium",
+                "winner_leader": null,
+                "t1_marks": 0,
+                "t2_marks": 0
+            }
+        ]
+    },
+    "OutroundTeams": {
+        "1": {
+            "Leader": "1",
+            "Supporters": []
+        },
+        "2": {
+            "Leader": "2",
+            "Supporters": []
+        }
+    }
+}
