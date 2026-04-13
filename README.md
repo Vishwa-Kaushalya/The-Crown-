@@ -27,6 +27,7 @@ A live tournament management dashboard for debate competitions. Built with Flask
 | Frontend | Jinja2 templates + Tailwind CSS (CDN) |
 | Storage | JSON flat files (no database) |
 | Fonts | Playfair Display, Inter, JetBrains Mono (Google Fonts) |
+| Charts | Chart.js (CDN) |
 
 ---
 
@@ -98,6 +99,38 @@ The-Crown/
 | `master` | Everything above + manage admin users, motions, tournament workspaces, archives, audit log, and system settings |
 
 Log in at `/login`. The default master account credentials are stored in `data/admins.json`.
+
+---
+
+## UI Design
+
+The interface is built around a dark, high-contrast theme with amber gold as the primary accent. All public-facing pages share a consistent design language.
+
+### Leaderboard (`/`)
+
+- **Hero header** — tournament title, live candidate count, and qualified count displayed above the table
+- **Tiered rank badges** — rank #1 gets a gold gradient circle with a glow; #2 silver; #3 bronze; all others are a plain muted number
+- **Row colour treatments** — top 3 rows each have a unique colour tint (gold/silver/bronze fade). Ranks 4–16 have a subtle amber left border. The visual hierarchy is immediately readable without scanning numbers
+- **Win pips** — each win is shown as a glowing green dot out of 6 (e.g. `● ● ● ○ ○ ○`) rather than just a number
+- **Marks bar** — a thin progress bar under each total score shows that candidate's standing relative to the top score
+- **Staggered entrance animation** — rows animate in sequentially on load (30ms delay per row) so the leaderboard builds itself rather than appearing all at once
+- **Gradient chart** — the speaker points bar chart uses a top-to-bottom amber gradient fill and shows aliases as labels
+
+### Matches (`/matches`)
+
+- **Pending match glow** — pending match cards pulse with a soft amber `box-shadow` so live matches are immediately distinguishable from completed ones
+- **VS column** — the VS element is a full-height column with gradient rules above and below leading into a gold badge, styled like a real competition scorecard
+- **Proposal / Opposition labels** — team sides are labelled by their debate role rather than generic "Team 1 / Team 2", with blue and red tints respectively
+- **Winner banner** — completed matches show a green winner confirmation strip at the bottom of the card
+- **Round ghost text** — each round section has its name rendered as large faded background type (e.g. a giant `R3`) alongside a gradient rule, making section breaks dramatic and clear
+- **Restrained reset button** — the dangerous reset action is a small, low-contrast button at the bottom of the admin panel rather than a large red button competing with the submit action
+
+### General
+
+- **No emoji in navigation** — all nav links use inline SVGs instead of emoji for a cleaner, more professional look
+- **Noise texture overlay** — a subtle SVG fractal noise layer sits over the background for depth
+- **Ambient gradient blobs** — soft radial gradients behind the content give pages dimensionality without being distracting
+- **Consistent dark base** — all pages use `#080c14` as the base background (deeper than the previous `#0f172a`) with glassmorphism cards
 
 ---
 
